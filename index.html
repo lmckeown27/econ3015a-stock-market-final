@@ -149,7 +149,7 @@
     <ul>
       <li>Reproduced the instructor baseline backtest and documented what the predictors and <code>Target</code> mean.</li>
       <li>Tested one model change: lowering <code>min_samples_split</code> from 100 to 50.</li>
-      <li>Added an extension that compares average next-day percent returns on predicted-up days with all test days and predicted-down days.</li>
+      <li>Added an extension that compares average next-day returns on predicted-up days with the average daily market return, then compares cumulative wealth under buy-and-hold and selective long-only rules.</li>
       <li>Validated the <code>Target</code> rule on sample dates and confirmed the return extension uses only backtest test dates.</li>
     </ul>
 
@@ -160,26 +160,27 @@
         <span>Baseline precision</span>
       </div>
       <div class="metric">
-        <strong>0.465</strong>
-        <span>Baseline accuracy</span>
-      </div>
-      <div class="metric">
-        <strong>0.526</strong>
-        <span>Modified precision</span>
-      </div>
-      <div class="metric">
         <strong>0.099%</strong>
         <span>Avg return when predicted up</span>
       </div>
+      <div class="metric">
+        <strong>$4.20</strong>
+        <span>Buy-and-hold final wealth</span>
+      </div>
+      <div class="metric">
+        <strong>$1.25</strong>
+        <span>Long-only-on-up final wealth</span>
+      </div>
     </div>
     <p>
-      About 54.1% of test days rose anyway, so a precision of 0.537 is close to
-      the market's own up-day rate. Accuracy is lower because the model predicts
-      “down” on most days while the index more often rises. The extension shows
-      that predicted-up days had a higher average next-day return (about 0.099%)
-      than all test days (about 0.050%) or predicted-down days (about 0.045%).
-      That is interesting, but it is still a thin subset of days and ignores
-      trading costs.
+      Predicted-up days average about 0.099% next-day return, above the test-window
+      market average of about 0.050%. Following Milestone feedback, that comparison
+      asks whether the model finds especially favorable days or just the market's
+      upward tendency. Cumulative strategies then show the investment consequence:
+      $1 buy-and-hold grows to about $4.20 over the test window, while long-only on
+      predicted-up days reaches only about $1.25 because the model is invested on
+      just 268 of 3,280 days. A higher average on scarce up calls does not beat
+      staying in the market.
     </p>
     <p><img src="figures/final_project_results.png" alt="Bar charts of precision and mean next-day returns by prediction group"></p>
 
