@@ -133,7 +133,10 @@
       close is higher than today's close. A Random Forest classifier is evaluated
       with a chronological backtest: the model always trains on earlier dates
       than the dates it predicts. The main baseline metric is precision, the
-      share of predicted-up days that actually rose.
+      share of predicted-up days that actually rose. The extension then compares
+      average next-day returns with the average daily market return, and
+      compounds three rules that start at $1: buy and hold, long only on
+      predicted-up days, and long only on predicted-down days.
     </p>
     <div class="panel">
       <strong>Accessible summary of the method</strong>
@@ -141,7 +144,9 @@
         Think of the forest as many decision trees voting on “up” or “down.”
         Each tree looks for patterns in the same-day price and volume fields.
         Because the market moves through time, the program never lets the model
-        study a future day before it has to forecast that day.
+        study a future day before it has to forecast that day. A later check
+        asks a practical question: if one dollar stayed invested every day, or
+        only on the days the forest votes up or down, which path grows more?
       </p>
     </div>
 
@@ -160,12 +165,12 @@
         <span>Baseline precision</span>
       </div>
       <div class="metric">
-        <strong>0.099%</strong>
-        <span>Avg return when predicted up</span>
-      </div>
-      <div class="metric">
         <strong>$4.20</strong>
         <span>Buy-and-hold final wealth</span>
+      </div>
+      <div class="metric">
+        <strong>$3.35</strong>
+        <span>Long-only-on-down final wealth</span>
       </div>
       <div class="metric">
         <strong>$1.25</strong>
@@ -173,28 +178,35 @@
       </div>
     </div>
     <p>
+      Baseline precision is about 0.537, close to the 54.1% of test days that rose
+      anyway. Accuracy on the same window is about 0.465. Lowering
+      <code>min_samples_split</code> from 100 to 50 moves precision to about 0.526.
       Predicted-up days average about 0.099% next-day return, above the test-window
-      market average of about 0.050%. Following Milestone feedback, that comparison
-      asks whether the model finds especially favorable days or just the market's
-      upward tendency. Cumulative strategies then show the investment consequence:
-      $1 buy-and-hold grows to about $4.20 over the test window, while long-only on
-      predicted-up days reaches only about $1.25 because the model is invested on
-      just 268 of 3,280 days. A higher average on scarce up calls does not beat
-      staying in the market.
+      market average of about 0.050% and the predicted-down average of about 0.045%.
+      That daily gap does not carry through to compounded wealth. Starting from $1,
+      buy and hold grows to about $4.20. Long only on predicted-down days, which
+      stays invested most of the time, reaches about $3.35. Long only on
+      predicted-up days reaches about $1.25, because the model is invested on just
+      268 of 3,280 test days. Cash earns a zero return on the days a selective
+      rule is out of the market, and these paths ignore trading costs.
     </p>
-    <p><img src="figures/final_project_results.png" alt="Bar charts of precision and mean next-day returns by prediction group"></p>
+    <p><img src="figures/final_project_results.png" alt="Left chart: mean next-day return for all test days, predicted-up days, and predicted-down days. Right chart: cumulative wealth from about 2014 through 2026 for buy and hold, long when predicted up, and long when predicted down."></p>
 
     <h2>Conclusions and limitations</h2>
     <p>
-      With these predictors and this backtest, the forest does not show a strong
-      directional edge. Precision sits near the market base rate, the split-size
-      change did not help, and any average-return gap on predicted-up days is too
-      small and too infrequent to treat as evidence of a reliable trading rule.
+      With these predictors and this backtest, the forest shows only a weak
+      directional signal. Precision stays near the share of days the market rose
+      on its own, and allowing smaller splits lowers precision. Predicted-up days
+      have a higher average return than the market average, so those calls differ
+      from the market’s general upward drift. Cumulative wealth under a
+      long-only-when-predicted-up rule still finishes well behind buy and hold,
+      because the model is invested on few days.
     </p>
     <ul>
-      <li>Direction labels ignore most of the economic size of a move except in the extension averages.</li>
-      <li>Raw same-day price levels are limited predictors.</li>
-      <li>No transaction costs, taxes, or regime-specific evaluation are included.</li>
+      <li>The strategy rules ignore trading costs, taxes, and overnight frictions.</li>
+      <li>Predictors are raw same-day price levels.</li>
+      <li>A relationship that appears in one decade may fail in another.</li>
+      <li>Cash is assumed to earn a zero return on days the selective strategies are out of the market.</li>
     </ul>
 
     <h2>Resources and acknowledgments</h2>
