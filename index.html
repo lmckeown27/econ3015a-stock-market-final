@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can You Predict the Stock Market? | Liam McKeown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #152028;
+      --muted: #4d5c66;
+      --paper: #f7f4ee;
+      --card: #ffffff;
+      --line: #d7d0c4;
+      --accent: #0f5c4c;
+      --accent-soft: #e4f0ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #e8efe9 0, transparent 40%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--paper) 100%);
+      line-height: 1.55;
+    }
+    main {
+      width: min(820px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 3rem 0 4rem;
+    }
+    h1, h2 {
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 0.75rem;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 2.75rem); letter-spacing: -0.02em; }
+    h2 {
+      font-size: 1.35rem;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.8rem;
+      margin-bottom: 0.75rem;
+    }
+    .lede {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 40rem;
+    }
+    p, li { color: var(--ink); }
+    .muted { color: var(--muted); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin: 1.25rem 0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+    }
+    .metric {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.35rem;
+      font-family: Fraunces, Georgia, serif;
+      color: var(--accent);
+    }
+    .metric span {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: white;
+    }
+    a { color: var(--accent); }
+    ul { padding-left: 1.2rem; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">ECON 3015A Final Project</p>
+    <h1>Can You Predict the Stock Market?</h1>
+    <p class="lede">
+      Liam McKeown investigates whether a Random Forest trained on same-day
+      S&amp;P 500 prices and volume can forecast whether the index closes higher
+      the next trading day.
+    </p>
+
+    <h2>Project overview and motivation</h2>
+    <p>
+      If next-day market direction could be predicted from public prices alone,
+      that would matter for both investors and for how we think about
+      information in financial markets. This project asks a narrower, testable
+      version of that question: given today's open, high, low, close, and volume,
+      can a Random Forest predict whether tomorrow's close is higher?
+    </p>
+
+    <h2>Data and computational method</h2>
+    <p>
+      The analysis uses daily S&amp;P 500 data from January 1990 through early
+      November 2026. The outcome, <code>Target</code>, equals 1 when the next
+      close is higher than today's close. A Random Forest classifier is evaluated
+      with a chronological backtest: the model always trains on earlier dates
+      than the dates it predicts. The main baseline metric is precision, the
+      share of predicted-up days that actually rose.
+    </p>
+    <div class="panel">
+      <strong>Accessible summary of the method</strong>
+      <p class="muted" style="margin-bottom:0">
+        Think of the forest as many decision trees voting on “up” or “down.”
+        Each tree looks for patterns in the same-day price and volume fields.
+        Because the market moves through time, the program never lets the model
+        study a future day before it has to forecast that day.
+      </p>
+    </div>
+
+    <h2>My contributions</h2>
+    <ul>
+      <li>Reproduced the instructor baseline backtest and documented what the predictors and <code>Target</code> mean.</li>
+      <li>Tested one model change: lowering <code>min_samples_split</code> from 100 to 50.</li>
+      <li>Added an extension that compares average next-day percent returns on predicted-up days with all test days and predicted-down days.</li>
+      <li>Validated the <code>Target</code> rule on sample dates and confirmed the return extension uses only backtest test dates.</li>
+    </ul>
+
+    <h2>Principal findings</h2>
+    <div class="metrics">
+      <div class="metric">
+        <strong>0.537</strong>
+        <span>Baseline precision</span>
+      </div>
+      <div class="metric">
+        <strong>0.465</strong>
+        <span>Baseline accuracy</span>
+      </div>
+      <div class="metric">
+        <strong>0.526</strong>
+        <span>Modified precision</span>
+      </div>
+      <div class="metric">
+        <strong>0.099%</strong>
+        <span>Avg return when predicted up</span>
+      </div>
+    </div>
+    <p>
+      About 54.1% of test days rose anyway, so a precision of 0.537 is close to
+      the market's own up-day rate. Accuracy is lower because the model predicts
+      “down” on most days while the index more often rises. The extension shows
+      that predicted-up days had a higher average next-day return (about 0.099%)
+      than all test days (about 0.050%) or predicted-down days (about 0.045%).
+      That is interesting, but it is still a thin subset of days and ignores
+      trading costs.
+    </p>
+    <p><img src="figures/final_project_results.png" alt="Bar charts of precision and mean next-day returns by prediction group"></p>
+
+    <h2>Conclusions and limitations</h2>
+    <p>
+      With these predictors and this backtest, the forest does not show a strong
+      directional edge. Precision sits near the market base rate, the split-size
+      change did not help, and any average-return gap on predicted-up days is too
+      small and too infrequent to treat as evidence of a reliable trading rule.
+    </p>
+    <ul>
+      <li>Direction labels ignore most of the economic size of a move except in the extension averages.</li>
+      <li>Raw same-day price levels are limited predictors.</li>
+      <li>No transaction costs, taxes, or regime-specific evaluation are included.</li>
+    </ul>
+
+    <h2>Resources and acknowledgments</h2>
+    <ul>
+      <li><a href="ECON_3015A_Stock_Market_Final_Project.ipynb">Final project notebook</a> (download)</li>
+      <li><a href="sp500.csv">Supporting data: sp500.csv</a></li>
+      <li>Original project concept: Dataquest / ECON 3015A “Can You Predict the Stock Market?” materials and the course baseline starter notebook</li>
+      <li>Price data source: Yahoo Finance S&amp;P 500 (<code>^GSPC</code>), saved locally for reproducibility</li>
+    </ul>
+
+    <footer>
+      Liam McKeown · ECON 3015A · Cal Poly · December 2026
+    </footer>
+  </main>
+</body>
+</html>
